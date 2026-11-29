@@ -1,9 +1,10 @@
 package com.example.mvphemec.model;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotBlank;
@@ -21,7 +22,7 @@ public class TipoEquipamento {
     private Integer id;
 
     @NotNull(message = "Informe o tipo do equipamento")
-    @Convert(converter = TipoEquipamentoValorConverter.class)
+    @Enumerated(EnumType.STRING)
     @Column(name = "tipo", nullable = false, length = 20)
     private Valor tipo;
 

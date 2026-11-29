@@ -1,41 +1,37 @@
-
 package com.example.mvphemec.service;
 
 import com.example.mvphemec.model.Equipamento;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Objects;
+import com.example.mvphemec.repository.EquipamentoRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-@Service
-public class EquipamentoService {
+import java.util.List;
+import java.util.Optional;
 
-    private final List<Equipamento> equipamentos = new ArrayList<>();
+@Service
+@Transactional
+public class EquipamentoService {
+    private final EquipamentoRepository repository;
+
+    public EquipamentoService(EquipamentoRepository repository) {
+        this.repository = repository;
+    }
 
     public Equipamento cadastrarEquipamento(Equipamento equipamento) {
-        boolean idJaExiste = equipamentos.stream()
-                .anyMatch(item -> Objects.equals(equipamento.getId(), item.getId()));
-        boolean patrimonioJaExiste = equipamentos.stream()
-                .anyMatch(item -> Objects.equals(equipamento.getNumeroPatrimonial(), item.getNumeroPatrimonial()));
-        if (idJaExiste || patrimonioJaExiste) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    idJaExiste ? "ID de equipamento já cadastrado" : "Número patrimonial já cadastrado");
+        if (repository.existsById(equipamento.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "ID de equipamento já cadastrado");
         }
-        equipamentos.add(equipamento);
-        return equipamento;
+        if (repository.existsByNumeroPatrimonial(equipamento.getNumeroPatrimonial())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Número patrimonial já cadastrado");
+        }
+        return repository.save(equipamento);
     }
 
-    public List<Equipamento> listarEquipamentos() {
-        return new ArrayList<>(equipamentos);
-    }
+    @Transactional(readOnly = true)
+    public List<Equipamento> listarEquipamentos() { return repository.findAll(); }
 
-    public Optional<Equipamento> buscarPorId(Integer id) {
-        return equipamentos.stream()
-                .filter(equipamento -> id.equals(equipamento.getId()))
-                .findFirst();
-    }
+    @Transactional(readOnly = true)
+    public Optional<Equipamento> buscarPorId(Integer id) { return repository.findById(id); }
 }

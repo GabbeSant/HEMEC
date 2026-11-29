@@ -22,7 +22,7 @@ public class OrdemServico {
     private LocalDateTime dataGeracao;
 
     @NotNull(message = "Informe o status da ordem de serviço")
-    @Convert(converter = StatusOrdemServicoConverter.class)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status_os", nullable = false)
     private StatusOrdemServico status;
 

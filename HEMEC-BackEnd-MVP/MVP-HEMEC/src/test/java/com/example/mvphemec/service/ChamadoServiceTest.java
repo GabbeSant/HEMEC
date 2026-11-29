@@ -1,50 +1,86 @@
 package com.example.mvphemec.service;
 
-import com.example.mvphemec.model.Chamado;
-import com.example.mvphemec.model.Criticidade;
-import com.example.mvphemec.model.Equipamento;
-import com.example.mvphemec.model.StatusEquipamento;
+import com.example.mvphemec.model.*;
+import com.example.mvphemec.repository.ChamadoRepository;
+import com.example.mvphemec.repository.EquipamentoRepository;
+import com.example.mvphemec.repository.UsuarioRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class ChamadoServiceTest {
+    private ChamadoRepository chamados;
+    private EquipamentoRepository equipamentos;
+    private UsuarioRepository usuarios;
+    private ChamadoService service;
+    private Equipamento equipamento;
+    private Usuario usuario;
 
-    @Test
-    void deveAbrirChamadoSemCriarOrdemServico() {
-        OrdemServicoService ordemServicoService = new OrdemServicoService();
-        EquipamentoService equipamentoService = new EquipamentoService();
-
-        Equipamento equipamento = new Equipamento();
+    @BeforeEach
+    void setUp() {
+        chamados = mock(ChamadoRepository.class);
+        equipamentos = mock(EquipamentoRepository.class);
+        usuarios = mock(UsuarioRepository.class);
+        service = new ChamadoService(chamados, equipamentos, usuarios);
+        equipamento = new Equipamento();
         equipamento.setId(1);
-        equipamento.setNumeroPatrimonial("HEMEC-TEST-001");
+        equipamento.setNumeroPatrimonial("PAT-001");
         equipamento.setModelo("MX450");
         equipamento.setStatusAtual(StatusEquipamento.ATIVO);
         equipamento.setCriticidade(Criticidade.ALTA);
-        equipamentoService.cadastrarEquipamento(equipamento);
-
-        ChamadoService chamadoService = new ChamadoService(equipamentoService);
-        Chamado chamado = chamadoService.abrirChamado(10, "Equipamento não liga", 1, 2);
-
-        assertNotNull(chamado.getId());
-        assertEquals("Equipamento não liga", chamado.getDescricaoProblema());
-        assertEquals(equipamento, chamado.getEquipamento());
-        assertEquals(2, chamado.getUsuario().getId());
-        assertTrue(ordemServicoService.listarOrdensServico().isEmpty());
+        usuario = new Usuario();
+        usuario.setId(2);
+        when(equipamentos.findById(1)).thenReturn(Optional.of(equipamento));
+        when(usuarios.findById(2)).thenReturn(Optional.of(usuario));
+        when(chamados.save(any(Chamado.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(chamados.findAll()).thenReturn(List.of());
     }
 
     @Test
-    void naoDeveCriarChamadoParaEquipamentoInexistente() {
-        EquipamentoService equipamentoService = new EquipamentoService();
-        ChamadoService chamadoService = new ChamadoService(equipamentoService);
+    void abreChamadoComStatusAbertoEData() {
+        Chamado chamado = service.abrirChamado(10, "Equipamento não liga", 1, 2);
 
-        assertThrows(
-                org.springframework.web.server.ResponseStatusException.class,
-                () -> chamadoService.abrirChamado(10, "Equipamento não liga", 999, 2)
-        );
-        assertTrue(chamadoService.listarChamados().isEmpty());
+        assertEquals(10, chamado.getId());
+        assertEquals("Equipamento não liga", chamado.getDescricaoProblema());
+        assertSame(equipamento, chamado.getEquipamento());
+        assertSame(usuario, chamado.getUsuario());
+        assertEquals(StatusChamado.ABERTO, chamado.getStatus());
+        assertNotNull(chamado.getDataAbertura());
+    }
+
+    @Test
+    void listaChamadosPersistidos() {
+        when(chamados.findAll()).thenReturn(List.of(new Chamado()));
+        assertEquals(1, service.listarChamados().size());
+    }
+
+    @Test
+    void rejeitaEquipamentoInexistente() {
+        when(equipamentos.findById(99)).thenReturn(Optional.empty());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                () -> service.abrirChamado(10, "Problema", 99, 2)).getStatusCode());
+    }
+
+    @Test
+    void rejeitaUsuarioInexistente() {
+        when(usuarios.findById(99)).thenReturn(Optional.empty());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                () -> service.abrirChamado(10, "Problema", 1, 99)).getStatusCode());
+    }
+
+    @Test
+    void rejeitaIdDuplicado() {
+        when(chamados.existsById(10)).thenReturn(true);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.abrirChamado(10, "Problema", 1, 2)).getStatusCode());
+        verify(chamados, never()).save(any());
     }
 }

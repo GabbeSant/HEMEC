@@ -28,7 +28,7 @@ public class Chamado {
     private LocalDateTime dataAbertura;
 
     @NotNull(message = "Informe o status do chamado")
-    @Convert(converter = StatusChamadoConverter.class)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status_chamado", nullable = false)
     private StatusChamado status;
 

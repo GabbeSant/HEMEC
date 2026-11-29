@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -32,7 +34,7 @@ public class Equipamento {
     private String modelo;
 
     @NotNull(message = "Informe o status atual")
-    @Convert(converter = StatusEquipamentoConverter.class)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status_atual", nullable = false, length = 20)
     private StatusEquipamento statusAtual;
 
@@ -49,7 +51,7 @@ public class Equipamento {
     private Fabricante fabricante;
 
     @NotNull(message = "Informe a criticidade")
-    @Convert(converter = CriticidadeConverter.class)
+    @Enumerated(EnumType.STRING)
     @Column(name = "criticidade", nullable = false, length = 1)
     private Criticidade criticidade;
 }

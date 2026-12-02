@@ -1,5 +1,16 @@
 # HEMEC · Frontend
 
+## Deploy para apresentação
+
+Primeiro deploy realizado pelo usuário no painel da Vercel em 23/10/2026.
+A configuração fica no painel: Root Directory `Frontend`, framework Vite,
+instalação `npm ci`, build `npm run build` e saída `dist`. Não há variáveis
+obrigatórias nesta etapa. Os arquivos auxiliares da preparação foram removidos;
+`.vercel/` permanece no `.gitignore` para eventuais vínculos locais pela CLI.
+
+Login, equipamentos e OS continuam locais. Chamados ficam no localStorage de
+cada navegador e origem; registros do localhost não são transferidos para a nuvem.
+
 ## Revisão visual da dashboard · 23/10/2026
 
 Revisão aplicada sobre a dashboard existente, preservando as alterações locais.

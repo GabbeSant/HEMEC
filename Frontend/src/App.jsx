@@ -30,13 +30,22 @@ export default function App() {
   const inventory = route === "#/equipamentos";
   const inventoryQuery = new URLSearchParams(search).get("busca") ?? "";
   const statusParam = new URLSearchParams(search).get("situacao") ?? "";
-  const inventoryStatus = ["Disponível", "Em manutenção", "Indisponível"].includes(statusParam) ? statusParam : "";
+  const inventoryStatus = [
+    "Disponível",
+    "Em manutenção",
+    "Indisponível",
+  ].includes(statusParam)
+    ? statusParam
+    : "";
   const requestsStatus = statusParam === "Aberto" ? statusParam : "";
   const requestId = new URLSearchParams(search).get("id") ?? "";
   const orders = route === "#/ordens-servico";
   const orderFilters = {
-    status: ["Aberta", "Em atendimento", "Concluída"].includes(statusParam) ? statusParam : "",
-    priority: new URLSearchParams(search).get("prioridade") === "Alta" ? "Alta" : "",
+    status: ["Aberta", "Em atendimento", "Concluída"].includes(statusParam)
+      ? statusParam
+      : "",
+    priority:
+      new URLSearchParams(search).get("prioridade") === "Alta" ? "Alta" : "",
     pending: new URLSearchParams(search).get("pendentes") === "1",
   };
   const login = hash === "#/login";
@@ -48,25 +57,42 @@ export default function App() {
     document.title = newRequest
       ? "Novo chamado | HEMEC"
       : requests
-      ? "Chamados | HEMEC"
-      : orders
-      ? "Ordens de serviço | HEMEC"
-      : orderId !== null
-      ? "Consulta de OS | HEMEC"
-      : dashboard
-      ? "Dashboard | HEMEC"
-      : inventory
-      ? "Equipamentos | HEMEC"
-      : login
-        ? "Entrar | HEMEC"
-        : "HEMEC";
-    if (inventory || login || dashboard || newRequest || requests || orders || orderId !== null) {
+        ? "Chamados | HEMEC"
+        : orders
+          ? "Ordens de serviço | HEMEC"
+          : orderId !== null
+            ? "Consulta de OS | HEMEC"
+            : dashboard
+              ? "Dashboard | HEMEC"
+              : inventory
+                ? "Equipamentos | HEMEC"
+                : login
+                  ? "Entrar | HEMEC"
+                  : "HEMEC";
+    if (
+      inventory ||
+      login ||
+      dashboard ||
+      newRequest ||
+      requests ||
+      orders ||
+      orderId !== null
+    ) {
       window.scrollTo(0, 0);
       document.getElementById("conteudo")?.focus({ preventScroll: true });
     } else if (route) {
       document.getElementById(route.slice(1))?.scrollIntoView();
     }
-  }, [inventory, login, dashboard, newRequest, requests, orders, orderId, route]);
+  }, [
+    inventory,
+    login,
+    dashboard,
+    newRequest,
+    requests,
+    orders,
+    orderId,
+    route,
+  ]);
 
   function updateEquipmentFilters(query, status) {
     const params = new URLSearchParams();
@@ -84,17 +110,51 @@ export default function App() {
     window.location.hash = "#/login";
   }
 
-  if (dashboard || inventory || newRequest || requests || orders || orderId !== null) {
+  if (
+    dashboard ||
+    inventory ||
+    newRequest ||
+    requests ||
+    orders ||
+    orderId !== null
+  ) {
     return (
-      <OperationalLayout session={session} onLogout={logout} activePage={dashboard ? "dashboard" : inventory ? "equipment" : newRequest || requests ? "requests" : "orders"}>
-        {dashboard ? <DashboardPage /> : inventory ? (
-          <EquipmentPage query={inventoryQuery} status={inventoryStatus} onFiltersChange={updateEquipmentFilters} />
+      <OperationalLayout
+        session={session}
+        onLogout={logout}
+        activePage={
+          dashboard
+            ? "dashboard"
+            : inventory
+              ? "equipment"
+              : newRequest || requests
+                ? "requests"
+                : "orders"
+        }
+      >
+        {dashboard ? (
+          <DashboardPage />
+        ) : inventory ? (
+          <EquipmentPage
+            query={inventoryQuery}
+            status={inventoryStatus}
+            onFiltersChange={updateEquipmentFilters}
+          />
         ) : newRequest ? (
-          <NewRequestPage session={session} onCreated={(id) => {
-            setCreatedRequestId(id);
-            window.location.hash = "#/chamados";
-          }} />
-        ) : requests ? <RequestsPage createdId={createdRequestId} statusFilter={requestsStatus} idFilter={requestId} /> : orders ? (
+          <NewRequestPage
+            session={session}
+            onCreated={(id) => {
+              setCreatedRequestId(id);
+              window.location.hash = "#/chamados";
+            }}
+          />
+        ) : requests ? (
+          <RequestsPage
+            createdId={createdRequestId}
+            statusFilter={requestsStatus}
+            idFilter={requestId}
+          />
+        ) : orders ? (
           <WorkOrdersPage filters={orderFilters} />
         ) : (
           <WorkOrderPage key={orderId} orderId={orderId} />

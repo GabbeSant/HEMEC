@@ -437,8 +437,8 @@ atual não contém serviço de OS, registros de OS nem rota individual. O hash
 
 O protótipo de referência possui duas OS fictícias (`OS-0042` e `OS-0041`), ambas
 com prioridade `Alta`, situações `Aberta` e `Em atendimento`. Os registros estão
-em `../hemec-react-prototipo-2semestre/src/App.jsx`; sua página individual fica em
-`src/OrderPages.jsx` daquela aplicação. Esses dados referenciam `EQ-002` e `EQ-003`,
+no histórico do commit `90cefe3`, em `hemec-react-prototipo-2semestre/src/App.jsx`
+e `src/OrderPages.jsx` daquela aplicação. Esses dados referenciam `EQ-002` e `EQ-003`,
 enquanto o inventário atual usa IDs `eq-001` a `eq-004`. Não são fontes compatíveis
 por simples importação. O fluxo antigo de abertura também cria uma OS diretamente,
 comportamento que não deve ser migrado como regra de chamados da base atual.
@@ -587,8 +587,7 @@ situação, lista vazia e preservação dos dados. Sem revisão visual em navega
   push ou deploy foi realizado nesta sessão. Aguardar a próxima solicitação
   do usuário antes de ampliar o escopo.
 
-Nova base React com Vite, em JavaScript/JSX. O protótipo original permanece em
-`../hemec-react-prototipo-2semestre` como referência.
+O frontend integrado usa React com Vite, em JavaScript/JSX, e fica em `Frontend/`.
 
 ## Executar
 

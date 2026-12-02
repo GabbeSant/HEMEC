@@ -1,18 +1,31 @@
 ﻿import React, { useState } from "react";
+import { demoMode, signIn } from "../services/api";
 import hospitalImage from "../assets/imgs/vitalworks-hospital-ward-1338585_1920.jpg";
 import "./AuthPage.css";
 
-export default function AuthPage({ onLogin }) {
+export default function AuthPage({ onLogin, notice }) {
   const [showPassword, setShowPassword] = useState(false);
 
-  function submit(event) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    const email = String(values.get("email")).trim();
-    // Simulação sem credenciais persistidas ou requisição para uma API.
-    form.reset();
-    onLogin({ name: "Usuário", email });
+    if (busy) return;
+    const username = String(values.get("username")).trim();
+    setBusy(true);
+    setError("");
+    try {
+      const user = demoMode
+        ? { name: "Usuário de demonstração", email: username }
+        : await signIn(username, String(values.get("password")));
+      onLogin(user);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -39,17 +52,18 @@ export default function AuthPage({ onLogin }) {
           <p className="auth-description">
             Acesse o HEMEC para acompanhar a manutenção dos equipamentos.
           </p>
+          {notice && <p role="status">{notice}</p>}
           <form onSubmit={submit}>
             <div className="auth-field">
-              <label htmlFor="auth-email">E-mail</label>
+              <label htmlFor="auth-email">{demoMode ? "E-mail" : "Usuário"}</label>
               <input
                 id="auth-email"
-                name="email"
-                type="email"
+                name="username"
+                type={demoMode ? "email" : "text"}
                 autoComplete="username"
                 required
                 maxLength={254}
-                placeholder="nome@exemplo.com"
+                placeholder={demoMode ? "nome@exemplo.com" : undefined}
               />
             </div>
             <div className="auth-field">
@@ -60,11 +74,11 @@ export default function AuthPage({ onLogin }) {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
-                minLength={6}
+                minLength={demoMode ? 6 : undefined}
                 aria-describedby="auth-password-hint"
               />
               <span id="auth-password-hint" className="auth-hint">
-                Use pelo menos 6 caracteres.
+                {demoMode ? "Demonstração local. Use pelo menos 6 caracteres." : "Use a senha da sua conta."}
               </span>
             </div>
             <label className="auth-show-password">
@@ -75,8 +89,9 @@ export default function AuthPage({ onLogin }) {
               />
               Mostrar senha
             </label>
-            <button className="auth-submit" type="submit">
-              Entrar
+            {error && <p className="request-error" role="alert">{error}</p>}
+            <button className="auth-submit" type="submit" disabled={busy}>
+              {busy ? "Entrando…" : "Entrar"}
             </button>
           </form>
         </div>

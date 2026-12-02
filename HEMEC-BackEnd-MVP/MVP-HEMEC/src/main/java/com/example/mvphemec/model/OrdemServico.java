@@ -11,7 +11,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "ORDEM_SERVICO")
-public class OrdemServico {
+public class OrdemServico extends RegistroComIdAtribuido {
 
     @Id
     @Column(name = "id_os")

@@ -1,5 +1,11 @@
 # HEMEC · Frontend
 
+## Entrega de 04/12/2026
+
+O modo padrão usa o backend Spring Boot. Inicie o backend com o perfil `dev` e o frontend com `npm run dev`. O proxy do Vite encaminha `/api` para a porta 8080. Os testes de contrato do cliente rodam com `npm test`.
+
+O guia de integração contém os comandos para Windows, a conta fictícia do H2, as variáveis de configuração e o roteiro de apresentação. Para reproduzir o protótipo com os chamados e atendimentos COI/COE já salvos no navegador, selecione `VITE_DATA_MODE=demo` antes de iniciar o Vite. As seções abaixo descrevem entregas históricas. [Guia de integração](../INTEGRACAO.md)
+
 ## Deploy para apresentação
 
 Primeiro deploy realizado pelo usuário no painel da Vercel em 23/10/2026.
@@ -26,7 +32,7 @@ preservados. A OS agora permite registrar vários atendimentos COI/COE, com empr
 obrigatória em COE e soma dos minutos trabalhados. Esses registros ficam separados
 em `hemec-attendances-v1`; não encerram a OS nem alteram o equipamento.
 Diagnóstico, arquivos, validação e próximas prioridades estão em
-[PROGRESSO_CODEX.md](../PROGRESSO_CODEX.md).
+[PROGRESSO.md](../PROGRESSO.md).
 
 As seções datadas abaixo registram entregas anteriores; o código e a seção atual
 prevalecem sobre descrições históricas de funcionalidades ainda ausentes.

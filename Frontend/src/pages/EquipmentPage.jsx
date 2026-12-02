@@ -1,3 +1,4 @@
+import { equipmentStatuses } from "../services/displayOptions";
 import React from "react";
 import { useEquipment } from "../hooks/useEquipment";
 import { filterEquipment } from "../utils/filterEquipment";
@@ -8,7 +9,7 @@ export default function EquipmentPage({
   status = "",
   onFiltersChange,
 }) {
-  const { equipment, status: loadStatus, retry } = useEquipment();
+  const { equipment, status: loadStatus, error, retry } = useEquipment();
 
   const filtered = filterEquipment(equipment, { query, status });
 
@@ -55,9 +56,7 @@ export default function EquipmentPage({
             onChange={(event) => updateFilters(query, event.target.value)}
           >
             <option value="">Todas as situações</option>
-            <option>Disponível</option>
-            <option>Em manutenção</option>
-            <option>Indisponível</option>
+            {equipmentStatuses.map((value) => <option key={value}>{value}</option>)}
           </select>
         </label>
       </div>
@@ -65,7 +64,7 @@ export default function EquipmentPage({
         <p role="status">Carregando equipamentos…</p>
       ) : loadStatus === "error" ? (
         <div role="alert">
-          <p>Não foi possível carregar os equipamentos. Tente novamente.</p>
+          <p>{error}</p>
           <button
             type="button"
             onClick={retry}

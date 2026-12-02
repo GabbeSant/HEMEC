@@ -3,6 +3,9 @@ package com.example.mvphemec.controller;
 import com.example.mvphemec.model.Chamado;
 import com.example.mvphemec.service.ChamadoService;
 
+import java.security.Principal;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -20,18 +23,31 @@ public class ChamadoController {
 
     private final ChamadoService chamadoService;
 
-    public ChamadoController(ChamadoService chamadoService) {
+    private final String login;
+    private final Integer usuarioId;
+
+    public ChamadoController(ChamadoService chamadoService,
+            @Value("${hemec.security.user.username}") String login,
+            @Value("${hemec.security.user.id}") Integer usuarioId) {
+        this.login = login;
+        this.usuarioId = usuarioId;
         this.chamadoService = chamadoService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ChamadoResponse abrirChamado(@Valid @RequestBody NovoChamadoRequest request) {
+    public ChamadoResponse abrirChamado(@Valid @RequestBody NovoChamadoRequest request, Principal principal) {
+        if (usuarioId == null || !login.equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta sem vínculo com um solicitante");
+        }
+        if (request.abertoPor() != null && !usuarioId.equals(request.abertoPor())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solicitante diferente da conta autenticada");
+        }
         return response(chamadoService.abrirChamado(
                 request.id(),
                 request.descricao(),
                 request.equipamentoId(),
-                request.abertoPor()
+                usuarioId
         ));
     }
 
@@ -48,7 +64,6 @@ public class ChamadoController {
             @Positive(message = "O ID do equipamento deve ser positivo")
             Integer equipamentoId,
 
-            @NotNull(message = "Informe quem abriu o chamado")
             @Positive(message = "O ID do usuário deve ser positivo")
             Integer abertoPor
     ) {

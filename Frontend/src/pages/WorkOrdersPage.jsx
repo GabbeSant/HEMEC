@@ -4,7 +4,7 @@ import { filterWorkOrders } from "../utils/filterWorkOrders";
 import WorkOrderList from "../components/work-orders/WorkOrderList";
 
 export default function WorkOrdersPage({ filters }) {
-  const { status, data, retry } = useWorkOrders();
+  const { status, data, error, retry } = useWorkOrders();
   const orders = filterWorkOrders(data ?? [], filters);
   const hasFilters = filters.status || filters.priority || filters.pending;
   return (
@@ -15,7 +15,7 @@ export default function WorkOrdersPage({ filters }) {
       <header>
         <h1>Ordens de serviço</h1>
         <p>
-          Consulte a situação, a prioridade e o problema relatado em cada OS.
+          Consulte a situação e o problema relatado em cada OS.
         </p>
       </header>
       {hasFilters && (
@@ -36,7 +36,7 @@ export default function WorkOrdersPage({ filters }) {
         <p role="status">Carregando ordens de serviço…</p>
       ) : status === "error" ? (
         <div>
-          <p role="alert">Não foi possível carregar as ordens de serviço.</p>
+          <p role="alert">{error}</p>
           <button className="work-order-retry" type="button" onClick={retry}>
             Tentar novamente
           </button>

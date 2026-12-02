@@ -13,8 +13,8 @@ export function useRequests() {
         if (!Array.isArray(requests)) throw new Error("Lista de chamados inválida");
         if (!cancelled) setResult({ status: "success", requests });
       })
-      .catch(() => {
-        if (!cancelled) setResult({ status: "error", requests: [] });
+      .catch((error) => {
+        if (!cancelled) setResult({ status: "error", error: error.message, requests: [] });
       });
     return () => {
       cancelled = true;

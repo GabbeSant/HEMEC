@@ -1,6 +1,7 @@
 
 package com.example.mvphemec.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,6 +15,12 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> tratarConflito(DataIntegrityViolationException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "status", 409, "mensagens", List.of("Conflito ao gravar. Consulte os registros e vínculos existentes.")));
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> tratarErroValidacao(
@@ -59,7 +66,7 @@ public class GlobalExceptionHandler {
         );
 
         Map<String, Object> resposta = Map.of(
-                "erro", "Recurso não encontrado",
+                "erro", status.getReasonPhrase(),
                 "status", status.value(),
                 "mensagens", List.of(
                         exception.getReason() != null

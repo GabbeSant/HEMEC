@@ -1,3 +1,4 @@
+import { demoMode } from "../../services/api";
 import React from "react";
 import { formatDateOnly } from "../../utils/formatDateOnly";
 import "./WorkOrders.css";
@@ -11,9 +12,9 @@ export default function WorkOrderList({ orders }) {
             <div className="work-order-reference">
               <a
                 href={`#/os/${encodeURIComponent(order.id)}`}
-                aria-label={`Consultar ${order.id}`}
+                aria-label={`Consultar ${order.reference ?? order.id}`}
               >
-                {order.id}
+                {order.reference ?? order.id}
               </a>
               <span>
                 Aberta em{" "}
@@ -31,10 +32,10 @@ export default function WorkOrderList({ orders }) {
               <dd>{order.sector}</dd>
             </div>
             <div>
-              <dt>Prioridade</dt>
+              <dt>{demoMode ? "Prioridade" : "Urgência"}</dt>
               <dd>
                 <span
-                  className={`work-order-priority${order.priority === "Alta" ? " is-high" : ""}`}
+                  className={`work-order-priority${["Alta", "Urgente"].includes(order.priority) ? " is-high" : ""}`}
                 >
                   {order.priority}
                 </span>
@@ -44,7 +45,7 @@ export default function WorkOrderList({ orders }) {
               <dt>Situação</dt>
               <dd>
                 <span
-                  className={`work-order-status${order.status === "Em atendimento" ? " is-active" : ""}`}
+                  className={`work-order-status${["Em atendimento", "Em execução"].includes(order.status) ? " is-active" : ""}`}
                 >
                   {order.status}
                 </span>

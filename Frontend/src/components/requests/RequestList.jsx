@@ -21,7 +21,7 @@ export default function RequestList({ requests, nested = false }) {
             </div>
             <div>
               <dt>Solicitante</dt>
-              <dd>{request.requester.email}</dd>
+              <dd>{request.requester.email ?? request.requester.name}</dd>
             </div>
             <div>
               <dt>Situação</dt>

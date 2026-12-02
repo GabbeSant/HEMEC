@@ -21,11 +21,11 @@ function EquipmentHistory({ equipmentId }) {
           <p role="status">Carregando chamados…</p>
         ) : requestsSource.status === "error" ? (
           <div>
-            <p role="alert">Não foi possível ler os chamados deste navegador.</p>
+            <p role="alert">{requestsSource.error}</p>
             <button type="button" onClick={requestsSource.retry}>Tentar novamente</button>
           </div>
         ) : requests.length ? <RequestList requests={requests} nested /> : (
-          <p role="status">Nenhum chamado registrado para este equipamento neste navegador.</p>
+          <p role="status">Nenhum chamado registrado para este equipamento.</p>
         )}
       </section>
       <section aria-labelledby="equipment-orders-title">
@@ -34,20 +34,20 @@ function EquipmentHistory({ equipmentId }) {
           <p role="status">Carregando ordens de serviço…</p>
         ) : ordersSource.status === "error" ? (
           <div>
-            <p role="alert">Não foi possível carregar as ordens de serviço.</p>
+            <p role="alert">{ordersSource.error}</p>
             <button type="button" onClick={ordersSource.retry}>Tentar novamente</button>
           </div>
         ) : orders.length ? (
           <div className="work-orders-surface"><WorkOrderList orders={orders} /></div>
         ) : <p role="status">Nenhuma OS disponível para este equipamento.</p>}
       </section>
-      <p className="equipment-intro">São exibidos os registros disponíveis na demonstração. Abra uma OS para consultar o histórico técnico e registrar atendimentos.</p>
+      <p className="equipment-intro">Abra uma ordem de serviço para consultar seus detalhes.</p>
     </div>
   );
 }
 
 export default function EquipmentDetailPage({ equipmentId }) {
-  const { status, equipment, retry } = useEquipment();
+  const { status, equipment, error, retry } = useEquipment(equipmentId);
   const item = equipment.find((entry) => entry.id === equipmentId);
 
   return (
@@ -61,7 +61,7 @@ export default function EquipmentDetailPage({ equipmentId }) {
       ) : status === "error" ? (
         <>
           <h1>Ficha do equipamento</h1>
-          <p role="alert">Não foi possível carregar o equipamento.</p>
+          <p role="alert">{error}</p>
           <button type="button" onClick={retry}>Tentar novamente</button>
         </>
       ) : !item ? (

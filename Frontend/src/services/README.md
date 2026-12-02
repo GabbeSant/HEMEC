@@ -1,5 +1,11 @@
 # Serviços
 
+No modo padrão, `api.js` envia o JWT ao backend e propaga os erros HTTP. Os services de equipamentos, chamados, avaliações e OS usam os controllers existentes. `adapters.js` converte datas, estados e identificadores para as páginas React. A lista de chamados fornece os detalhes por ID. As OS usam o chamado e a avaliação vinculados.
+
+No modo `VITE_DATA_MODE=demo`, o frontend recupera os registros locais existentes. O serviço de atendimentos COI/COE pertence a esse modo. Os contratos, variáveis e limites do perfil H2 estão no [guia de integração](../../../INTEGRACAO.md).
+
+## Histórico do provedor demonstrativo
+
 Esta pasta concentra o acesso aos equipamentos, chamados, OS e atendimentos de demonstração.
 As páginas chamarão os serviços, sem acessar `localStorage` ou `fetch` diretamente.
 

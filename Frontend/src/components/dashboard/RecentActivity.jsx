@@ -23,7 +23,7 @@ export default function RecentActivity({ source }) {
         </p>
       ) : status === "error" ? (
         <div className="work-order-feedback">
-          <p role="alert">Não foi possível consultar a atividade recente.</p>
+          <p role="alert">{source.error}</p>
           <button className="work-order-retry" type="button" onClick={retry}>
             Tentar novamente
           </button>

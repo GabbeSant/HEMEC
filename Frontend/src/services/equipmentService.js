@@ -1,8 +1,15 @@
-import { demoEquipment } from "../data/demoEquipment";
+import { demoEquipment } from "../data/demoEquipment.js";
+import { api, demoMode, getOne } from "./api.js";
+import { adaptEquipment } from "./adapters.js";
 
-// A página usa este contrato assíncrono. A API terá um adaptador próprio.
 export const equipmentService = {
   async list() {
-    return demoEquipment.map((equipment) => ({ ...equipment }));
+    if (demoMode) return demoEquipment.map((item) => ({ ...item }));
+    return (await api("/equipamentos")).map(adaptEquipment);
+  },
+  async getById(id) {
+    if (demoMode) return demoEquipment.find((item) => item.id === id) ?? null;
+    const dto = await getOne("/equipamentos", id);
+    return dto && adaptEquipment(dto);
   },
 };

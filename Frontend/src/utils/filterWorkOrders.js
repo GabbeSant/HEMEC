@@ -2,6 +2,6 @@ export function filterWorkOrders(orders, { status = "", priority = "", pending =
   return orders.filter((order) =>
     (!status || order.status === status) &&
     (!priority || order.priority === priority) &&
-    (!pending || order.status !== "Concluída"),
+    (!pending || !["Concluída", "Cancelada"].includes(order.status)),
   );
 }

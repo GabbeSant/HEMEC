@@ -13,7 +13,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "CHAMADO")
-public class Chamado {
+public class Chamado extends RegistroComIdAtribuido {
 
     @Id
     @Column(name = "id_chamado")

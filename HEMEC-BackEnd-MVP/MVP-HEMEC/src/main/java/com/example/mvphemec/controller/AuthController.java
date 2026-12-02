@@ -22,6 +22,10 @@ public class AuthController {
         return tokenService.login(request.username(), request.password());
     }
 
-    public record LoginRequest(@NotBlank String username, @NotBlank String password) {}
-    public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds) {}
+    public record LoginRequest(@NotBlank String username, @NotBlank String password) {
+        @Override public String toString() { return "LoginRequest[credenciais omitidas]"; }
+    }
+    public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds) {
+        @Override public String toString() { return "TokenResponse[token omitido]"; }
+    }
 }

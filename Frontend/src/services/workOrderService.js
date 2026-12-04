@@ -22,6 +22,9 @@ async function joinOrders(orders) {
 }
 
 export const workOrderService = {
+  setStatus(id, status) {
+    return api(`/ordens-servico/${id}`, { method: "PATCH", body: { status } });
+  },
   async list() {
     if (!demoMode) return joinOrders(await api("/ordens-servico"));
     const equipment = indexById(await equipmentService.list());

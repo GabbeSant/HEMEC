@@ -1,5 +1,7 @@
 import { equipmentStatuses } from "../services/displayOptions";
-import React from "react";
+import React, { useState } from "react";
+import EquipmentRegistration from "../components/EquipmentRegistration";
+import { demoMode } from "../services/api";
 import { useEquipment } from "../hooks/useEquipment";
 import { filterEquipment } from "../utils/filterEquipment";
 import "./EquipmentPage.css";
@@ -11,6 +13,8 @@ export default function EquipmentPage({
 }) {
   const { equipment, status: loadStatus, error, retry } = useEquipment();
 
+  const [registering, setRegistering] = useState(false);
+  const [created, setCreated] = useState(null);
   const filtered = filterEquipment(equipment, { query, status });
 
   function updateFilters(nextQuery, nextStatus) {
@@ -29,10 +33,24 @@ export default function EquipmentPage({
             Consulte o patrimônio, a localização e a situação operacional.
           </p>
         </div>
-        <a className="button button-primary" href="#/chamados/novo">
-          Novo chamado
-        </a>
+        <div className="request-actions">
+          {!demoMode && <button className="button button-primary" type="button" aria-expanded={registering}
+            onClick={() => { setCreated(null); setRegistering(!registering); }}>
+            {registering ? "Fechar cadastro" : "Cadastrar equipamento"}
+          </button>}
+          <a className="button button-primary" href="#/chamados/novo">
+            Novo chamado
+          </a>
+        </div>
       </header>
+      {registering && <EquipmentRegistration onCreated={(item) => {
+        setCreated(item);
+        setRegistering(false);
+        retry();
+      }} />}
+      {created && <p className="request-success" role="status">Equipamento {created.asset} cadastrado.{" "}
+        <a href={`#/equipamentos/${created.id}`}>Consultar ficha</a>
+      </p>}
       <div
         className="equipment-filters"
         role="search"

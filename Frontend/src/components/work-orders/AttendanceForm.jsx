@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { attendanceService } from "../../services/attendanceService";
+import { demoMode, newId } from "../../services/api";
+import { maintenanceTypes, substitutions, checklistResults, repairResults } from "../../services/maintenanceOptions";
+
+function OptionSelect({ name, label, options, ...props }) {
+  return <label>{label}<select name={name} defaultValue="" required {...props}>
+    <option value="">Selecione</option>
+    {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+  </select></label>;
+}
 
 function localDateTime() {
   const now = new Date();
@@ -9,6 +18,8 @@ function localDateTime() {
 export default function AttendanceForm({ orderId, defaultSector, onSaved, onChange }) {
   const [classification, setClassification] = useState("");
   const [saving, setSaving] = useState(false);
+  const [type, setType] = useState("");
+  const [submissionId, setSubmissionId] = useState(newId);
   const [error, setError] = useState("");
   const errorRef = useRef(null);
   const mounted = useRef(true);
@@ -50,15 +61,19 @@ export default function AttendanceForm({ orderId, defaultSector, onSaved, onChan
       await attendanceService.create({
         orderId, technician, sector, description, company,
         performedAt: String(values.get("performedAt")),
-        hours, minutes, classification,
+        id: submissionId, hours, minutes, classification, tipo: type,
+        statusSubstituicao: values.get("statusSubstituicao"), checklistStatus: values.get("checklistStatus"),
+        statusCorretiva: values.get("statusCorretiva"), testesFinais: values.get("testesFinais")?.trim(),
       });
       if (mounted.current) {
         form.reset();
         setClassification("");
+        setType("");
+        setSubmissionId(newId());
         onSaved();
       }
-    } catch {
-      if (mounted.current) setError("Não foi possível salvar o atendimento. Confira os dados e o armazenamento deste navegador. Os campos foram preservados.");
+    } catch (failure) {
+      if (mounted.current) setError(demoMode ? "Falha ao salvar. Confira os campos e o armazenamento do navegador." : failure.message);
     } finally {
       submitting.current = false;
       if (mounted.current) setSaving(false);
@@ -68,20 +83,29 @@ export default function AttendanceForm({ orderId, defaultSector, onSaved, onChan
   return (
     <form className="attendance-form" onSubmit={submit} onChange={onChange} aria-busy={saving}>
       <p className="attendance-note">
-        Demonstração local: use dados fictícios. O atendimento fica neste navegador;
-        seu registro não encerra a OS nem libera o equipamento.
+        {demoMode ? "Demonstração local. Use dados fictícios." : "Registre a execução da manutenção e o tempo trabalhado nesta OS."}
       </p>
       <fieldset disabled={saving}>
         <legend>Dados do atendimento</legend>
         <div className="attendance-fields">
+          {!demoMode && <OptionSelect name="tipo" label="Tipo de manutenção" options={maintenanceTypes}
+            onChange={(event) => setType(event.target.value)} />}
+          {type === "PREVENTIVA" && <>
+            <OptionSelect name="statusSubstituicao" label="Substituição de componentes" options={substitutions} />
+            <OptionSelect name="checklistStatus" label="Resultado do checklist" options={checklistResults} />
+          </>}
+          {type === "CORRETIVA" && <>
+            <OptionSelect name="statusCorretiva" label="Resultado do reparo" options={repairResults} />
+            <label>Testes finais<textarea name="testesFinais" maxLength={500} required /></label>
+          </>}
           <label htmlFor="attendance-technician">Técnico responsável
-            <input id="attendance-technician" name="technician" required />
+            <input id="attendance-technician" name="technician" maxLength={100} required />
           </label>
           <label htmlFor="attendance-date">Data e hora do atendimento
             <input id="attendance-date" name="performedAt" type="datetime-local" defaultValue={localDateTime()} required />
           </label>
           <label htmlFor="attendance-sector">Setor do atendimento
-            <input id="attendance-sector" name="sector" defaultValue={defaultSector} required />
+            <input id="attendance-sector" name="sector" defaultValue={defaultSector} maxLength={100} required />
           </label>
           <label htmlFor="attendance-classification">Classificação
             <select id="attendance-classification" name="classification" required value={classification} onChange={(event) => setClassification(event.target.value)}>
@@ -92,7 +116,7 @@ export default function AttendanceForm({ orderId, defaultSector, onSaved, onChan
           </label>
           {classification === "COE" && (
             <label className="attendance-full-width" htmlFor="attendance-company">Empresa responsável
-              <input id="attendance-company" name="company" required />
+              <input id="attendance-company" name="company" maxLength={100} required />
             </label>
           )}
           <label htmlFor="attendance-hours">Horas trabalhadas
@@ -102,7 +126,7 @@ export default function AttendanceForm({ orderId, defaultSector, onSaved, onChan
             <input id="attendance-minutes" name="minutes" type="number" min="0" max="59" step="1" defaultValue="0" required />
           </label>
           <label className="attendance-full-width" htmlFor="attendance-description">Serviço executado
-            <textarea id="attendance-description" name="description" rows={4} required />
+            <textarea id="attendance-description" name="description" rows={4} maxLength={500} required />
           </label>
         </div>
       </fieldset>

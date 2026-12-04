@@ -1,12 +1,15 @@
 import { demoMode } from "../services/api";
 import RequestEvaluation from "../components/requests/RequestEvaluation";
 import React from "react";
+import StatusField from "../components/StatusField";
+import { requestService } from "../services/requestService";
+import { requestStatus } from "../services/adapters";
 import { useRequests } from "../hooks/useRequests";
 import { formatDateTime } from "../utils/formatDateTime";
 import "./RequestsPage.css";
 
 export default function RequestDetailPage({ requestId }) {
-  const { status, requests, error, retry } = useRequests();
+  const { status, requests, error, retry } = useRequests(requestId);
   const request = requests.find((item) => item.id === requestId);
 
   return (
@@ -28,7 +31,8 @@ export default function RequestDetailPage({ requestId }) {
             <h2 id="request-detail-title">{request.reference}</h2>
             <dl className="request-detail-facts">
               <div><dt>{demoMode ? "Equipamento na abertura" : "Equipamento vinculado"}</dt><dd>{request.asset} — {request.equipmentName}</dd></div>
-              <div><dt>Situação</dt><dd>{request.status}</dd></div>
+              <div><dt>Situação</dt><dd>{demoMode ? request.status : <StatusField initial={request.status}
+                label="Nova situação do chamado" options={requestStatus} onSave={(value) => requestService.setStatus(requestId, value)} />}</dd></div>
               <div><dt>Setor da abertura</dt><dd>{request.sector}</dd></div>
               <div><dt>Solicitante</dt><dd>{request.requester.name}{request.requester.email && ` · ${request.requester.email}`}</dd></div>
               <div><dt>Data da abertura</dt><dd><time dateTime={request.createdAt}>{formatDateTime(request.createdAt)}</time></dd></div>

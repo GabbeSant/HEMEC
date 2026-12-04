@@ -26,7 +26,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { body, anonymous = false } = {}) {
+export async function api(path, { body, method = body === undefined ? "GET" : "POST", anonymous = false } = {}) {
   const session = anonymous ? null : readSession();
   if (!anonymous && !session) throw new ApiError(401, "Entre novamente para continuar.");
   const headers = { Accept: "application/json" };
@@ -35,7 +35,7 @@ export async function api(path, { body, anonymous = false } = {}) {
   let response;
   try {
     response = await fetch(base + path, {
-      method: body === undefined ? "GET" : "POST", headers,
+      method, headers,
       body: JSON.stringify(body), cache: "no-store", redirect: "error",
     });
   } catch {
@@ -65,7 +65,7 @@ export async function signIn(username, password) {
   return session;
 }
 
-// Os três POSTs existentes recebem um Integer positivo atribuído pelo cliente.
+// O contrato de criação recebe um Integer positivo atribuído pelo cliente.
 export function newId() {
   const [random] = crypto.getRandomValues(new Uint32Array(1));
   return (random % 2147483647) + 1;

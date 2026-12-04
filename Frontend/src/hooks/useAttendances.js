@@ -13,8 +13,8 @@ export function useAttendances(orderId) {
         if (!Array.isArray(attendances)) throw new Error("Lista de atendimentos inválida");
         if (!cancelled) setResult({ status: "success", attendances });
       })
-      .catch(() => {
-        if (!cancelled) setResult({ status: "error", attendances: [] });
+      .catch((error) => {
+        if (!cancelled) setResult({ status: "error", error: error.message, attendances: [] });
       });
     return () => { cancelled = true; };
   }, [orderId, attempt]);

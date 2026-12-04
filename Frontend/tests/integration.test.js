@@ -7,6 +7,8 @@ import { workOrderService } from "../src/services/workOrderService.js";
 import { evaluationService } from "../src/services/evaluationService.js";
 import { filterWorkOrders } from "../src/utils/filterWorkOrders.js";
 
+import { attendanceService } from "../src/services/attendanceService.js";
+
 let calls;
 const login = { accessToken: "fixture", tokenType: "Bearer", expiresInSeconds: 3600 };
 function serve(routes) {
@@ -125,4 +127,42 @@ test("nova tentativa do mesmo formulário preserva o ID após perda da resposta"
   serve({ "POST /api/chamados": { code: 409, data: { mensagens: ["ID de chamado já cadastrado"] } } });
   await assert.rejects(requestService.create(form), { status: 409 });
   assert.equal(calls.at(-1).body.id, form.id);
+});
+
+test("cadastro mantém identificação do equipamento e referências do servidor", async () => {
+  await signIn("demo", "teste");
+  const data = { id: 51, numeroPatrimonial: "LAB-51", modelo: "Modelo 51", nome: "Monitor", numeroSerie: "SR-51",
+    statusAtual: "ATIVO", criticidade: "MEDIA", setorId: 1, fabricanteId: 2 };
+  serve({ "POST /api/equipamentos": { ...data, setorNome: "Laboratório", fabricanteNome: "Fabricante didático" } });
+  const item = await equipmentService.create(data);
+  assert.deepEqual(calls.at(-1).body, data);
+  assert.equal(item.brand, "Fabricante didático");
+  assert.equal(item.sector, "Laboratório");
+  assert.equal(item.serial, "SR-51");
+});
+
+test("atendimento COE exige empresa e registra reparo, minutos e OS na API", async () => {
+  await signIn("demo", "teste");
+  const form = { id: 53, orderId: "52", performedAt: "2026-12-04T11:00", sector: "Bancada",
+    technician: "Técnico", description: "Reparo", classification: "COE", hours: 1, minutes: 10,
+    tipo: "CORRETIVA", statusCorretiva: "CONCLUIDO", testesFinais: "Verificado" };
+  await assert.rejects(attendanceService.create(form), /empresa/);
+  const row = { id: 53, ordemServicoId: 52, dataExecucao: form.performedAt, tipo: "CORRETIVA",
+    descricaoReparo: "Reparo", statusCorretiva: "CONCLUIDO", testesFinais: "Verificado",
+    atendimento: { tecnico: "Técnico", setor: "Bancada", servico: "Reparo", minutos: 70,
+      classificacao: "COE", empresa: "Empresa fictícia" } };
+  serve({ "POST /api/manutencoes": row, "GET /api/manutencoes?ordemServicoId=52": [row] });
+  const saved = await attendanceService.create({ ...form, company: "Empresa fictícia" });
+  assert.deepEqual(calls.at(-1).body, row);
+  assert.equal(saved.workedMinutes, 70);
+  assert.deepEqual(await attendanceService.list("52"), [saved]);
+});
+
+test("alterações de situação enviam só o novo estado por PATCH", async () => {
+  await signIn("demo", "teste");
+  serve({ "PATCH /api/chamados/50/status": { status: "EM_ATENDIMENTO" },
+    "PATCH /api/ordens-servico/52": { status: "EM_EXECUCAO" } });
+  await requestService.setStatus("50", "EM_ATENDIMENTO");
+  await workOrderService.setStatus("52", "EM_EXECUCAO");
+  assert.deepEqual(calls.slice(1).map((call) => call.body), [{ status: "EM_ATENDIMENTO" }, { status: "EM_EXECUCAO" }]);
 });

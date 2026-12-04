@@ -86,6 +86,7 @@ export default function EquipmentDetailPage({ equipmentId }) {
               ["Modelo", item.model],
               ["Setor atual", item.sector],
               ["Situação operacional", item.status],
+              ...(item.criticality ? [["Criticidade", item.criticality]] : []),
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>

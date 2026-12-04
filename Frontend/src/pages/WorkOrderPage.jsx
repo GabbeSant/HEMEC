@@ -1,5 +1,8 @@
 import { demoMode } from "../services/api";
 import React from "react";
+import StatusField from "../components/StatusField";
+import { workOrderService } from "../services/workOrderService";
+import { orderStatus } from "../services/adapters";
 import { useWorkOrders } from "../hooks/useWorkOrders";
 import { formatDateOnly } from "../utils/formatDateOnly";
 import WorkOrderAttendances from "../components/work-orders/WorkOrderAttendances";
@@ -36,7 +39,7 @@ export default function WorkOrderPage({ orderId }) {
         <>
           <header>
             <h1>{order.reference ?? order.id}</h1>
-            <p>{demoMode ? "Consulte a ordem de serviço e registre os atendimentos técnicos." : "Consulte a situação da ordem e o chamado de origem."}</p>
+            <p>Consulte a ordem de serviço e registre os atendimentos técnicos.</p>
           </header>
           <section
             className="work-order-section"
@@ -46,7 +49,8 @@ export default function WorkOrderPage({ orderId }) {
             <dl className="work-order-details">
               <div>
                 <dt>Situação</dt>
-                <dd>{order.status}</dd>
+                <dd>{demoMode ? order.status : <StatusField initial={order.status} options={orderStatus}
+                  label="Nova situação da OS" onSave={(value) => workOrderService.setStatus(orderId, value)} />}</dd>
               </div>
               <div>
                 <dt>{demoMode ? "Prioridade" : "Urgência da avaliação"}</dt>
@@ -117,12 +121,7 @@ export default function WorkOrderPage({ orderId }) {
             <h2 id="work-order-problem-title">Problema relatado</h2>
             <p>{order.description}</p>
           </section>
-          {demoMode ? <WorkOrderAttendances order={order} /> : (
-            <section className="work-order-section">
-              <h2>Atendimentos técnicos</h2>
-              <p>O registro de horas e atendimentos COI/COE está disponível no modo demonstrativo local.</p>
-            </section>
-          )}
+          <WorkOrderAttendances order={order} />
         </>
       )}
     </div>

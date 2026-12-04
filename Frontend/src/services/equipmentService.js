@@ -3,6 +3,12 @@ import { api, demoMode, getOne } from "./api.js";
 import { adaptEquipment } from "./adapters.js";
 
 export const equipmentService = {
+  references() {
+    return api("/equipamentos/referencias");
+  },
+  async create(fields) {
+    return adaptEquipment(await api("/equipamentos", { body: fields }));
+  },
   async list() {
     if (demoMode) return demoEquipment.map((item) => ({ ...item }));
     return (await api("/equipamentos")).map(adaptEquipment);

@@ -41,8 +41,6 @@ Para encerrar, execute `docker compose down`. **O Compose usa H2 em memória.** 
 
 Cadastre o patrimônio, modelo, situação e criticidade. A busca e os filtros ajudam a localizar o equipamento, consultar chamados e ordens anteriores ou registrar uma nova falha.
 
-![Inventário com os equipamentos da unidade acadêmica, filtros e acesso às fichas](docs/telas/inventario.png)
-
 ### Chamado e avaliação de urgência
 
 O chamado registra problema, solicitante, equipamento e setor de abertura quando disponível. O operador acompanha a situação, registra a avaliação e consulta a OS vinculada.

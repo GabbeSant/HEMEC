@@ -2,7 +2,38 @@
 
 Sistema acadêmico de gestão da manutenção de equipamentos médico-hospitalares. O fluxo liga o patrimônio ao chamado, à avaliação de urgência, à ordem de serviço (OS) e ao histórico técnico. A interface usa React e Vite. A API usa Java, Spring Boot e JPA.
 
-## Executar a apresentação
+## Apresentar com Docker
+
+Com o Docker em execução no modo de containers Linux, o Docker Compose instalado e a porta local 8080 livre, execute na raiz do repositório. O primeiro build baixa as imagens e dependências, testa o projeto e gera o JAR e o bundle React.
+
+```sh
+docker compose config
+docker compose up --build -d
+docker compose ps
+```
+
+Quando `backend` aparecer como `healthy` e `frontend` estiver em execução, entre com o usuário **demo** e a senha **demo-hemec**. A conta e os registros são fictícios. Siga o roteiro para a banca abaixo. [Abrir a demonstração](http://localhost:8080)
+
+O Nginx serve a interface e encaminha as requisições `/api/` ao Spring pela rede interna do Compose. Apenas o Nginx publica uma porta no computador. O backend usa o perfil `dev`, com `SERVER_ADDRESS=0.0.0.0` dentro do container. A configuração de demonstração já está incluída nas imagens.
+
+**Os registros desta opção duram enquanto o processo Java estiver em execução.** O H2 está em memória. Reiniciar o backend restaura os três equipamentos e o chamado com avaliação e OS da carga inicial, descarta os registros adicionados e exige um novo login. Para guardar o histórico entre apresentações, use a execução convencional com o perfil `demo`, descrita a seguir.
+
+```sh
+docker compose logs --tail=60 backend frontend
+docker compose down
+docker compose up -d
+```
+
+Para repetir o ensaio automatizado no Chrome contra os containers, use o PowerShell na raiz. O teste cria registros identificados por `ENSAIO-`.
+
+```powershell
+cd Frontend
+npm.cmd ci
+$env:HEMEC_E2E_URL = "http://localhost:8080"
+npm.cmd run test:e2e
+```
+
+## Executar a apresentação sem Docker
 
 Use o JDK 21 e o Node.js 22.12 ou superior com npm. A entrega foi testada no Windows com JDK 21 e Node 24. A primeira instalação precisa de acesso aos repositórios do Maven e do npm.
 

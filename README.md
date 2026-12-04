@@ -1,5 +1,7 @@
 # HEMEC
 
+[![CI](https://github.com/GabbeSant/HEMEC/actions/workflows/ci.yml/badge.svg?branch=feature%2Fdocker-entrega)](https://github.com/GabbeSant/HEMEC/actions/workflows/ci.yml?query=branch%3Afeature%2Fdocker-entrega)
+
 Sistema acadêmico de gestão da manutenção de equipamentos médico-hospitalares. O fluxo liga o patrimônio ao chamado, à avaliação de urgência, à ordem de serviço (OS) e ao histórico técnico. A interface usa React e Vite. A API usa Java, Spring Boot e JPA.
 
 ## Apresentar com Docker
@@ -76,6 +78,8 @@ No Linux/macOS, nos mesmos diretórios, use `sh mvnw verify` e `npm` no lugar do
 A situação do chamado e a da OS são atualizadas pelo operador nas respectivas fichas. O registro técnico mantém a situação vigente. A aplicação contabiliza o tempo de trabalho informado por atendimento.
 
 ## Testes
+
+A integração contínua roda em Ubuntu a cada push e pull request. Os Dockerfiles executam os testes e compilam o frontend e o backend. O Compose inicia essas mesmas imagens, e o workflow verifica a página React, o login JWT e a consulta ao inventário pelo Nginx antes de encerrar os serviços.
 
 O Maven Wrapper compila, executa a suíte Java e empacota o JAR. `npm test` executa os testes do cliente e dos contratos HTTP. Para o ensaio em navegador, instale o Google Chrome e use a mesma interface com uma API de ensaio no perfil **dev**. Esse perfil inclui os exemplos em H2 em memória. Cada ensaio cria um patrimônio identificado por `ENSAIO-` e os respectivos registros.
 

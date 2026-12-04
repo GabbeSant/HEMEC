@@ -1,4 +1,6 @@
-import { equipmentService } from "./equipmentService";
+import { equipmentService } from "./equipmentService.js";
+import { api, demoMode, getOne, newId } from "./api.js";
+import { adaptRequest } from "./adapters.js";
 
 const storageKey = "hemec-requests-v1";
 
@@ -33,14 +35,29 @@ function readRequests() {
   return payload.requests;
 }
 
-// Provedor local autorizado. Não é contrato de API e não cria OS.
+// O armazenamento da demonstração só é acessado no modo explícito.
 export const requestService = {
-  async list() {
-    return readRequests();
+  async getById(id) {
+    if (demoMode) return readRequests().find((item) => item.id === id) ?? null;
+    const row = await getOne("/chamados", id);
+    return row && adaptRequest(row, await equipmentService.getById(row.equipamentoId));
   },
-  async create({ equipmentId, description, requester }) {
+  setStatus(id, status) {
+    return api(`/chamados/${id}/status`, { method: "PATCH", body: { status } });
+  },
+  async list() {
+    if (demoMode) return readRequests();
+    const [rows, equipment] = await Promise.all([api("/chamados"), equipmentService.list()]);
+    const byId = new Map(equipment.map((item) => [item.id, item]));
+    return rows.map((row) => adaptRequest(row, byId.get(String(row.equipamentoId))));
+  },
+  async create({ id: submissionId, equipmentId, description, requester }) {
     if (typeof description !== "string" || !description.trim())
       throw new Error("Descreva o problema relatado.");
+    if (!demoMode) {
+      const row = await api("/chamados", { body: { id: submissionId ?? newId(), descricao: description.trim(), equipamentoId: Number(equipmentId) } });
+      return { id: String(row.id) };
+    }
     if (typeof requester?.email !== "string" || !requester.email.trim() ||
         typeof requester?.name !== "string" || !requester.name.trim())
       throw new Error("Entre no sistema para registrar o chamado.");

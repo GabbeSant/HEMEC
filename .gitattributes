@@ -1,0 +1,4 @@
+mvnw text eol=lf
+mvnw.cmd text eol=crlf
+# Parte dos fontes Java históricos usa CRLF também no índice Git.
+*.java whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

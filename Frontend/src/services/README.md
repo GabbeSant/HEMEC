@@ -1,5 +1,11 @@
 # Serviços
 
+O cliente compartilha o JWT da aba e propaga falhas de rede e HTTP. O inventário usa o cadastro, as referências e a ficha de equipamento da API. O detalhe do chamado usa seu endpoint por ID. As ordens cruzam o chamado, a avaliação e o equipamento vinculados. O histórico técnico da OS consulta `GET /api/manutencoes?ordemServicoId=...`. Cada registro integrado envia os campos da modalidade e o atendimento técnico à API.
+
+O valor explícito `VITE_DATA_MODE=demo` habilita o provedor local anterior. A configuração da entrega está no [README principal](../../../README.md).
+
+## Histórico do provedor demonstrativo
+
 Esta pasta concentra o acesso aos equipamentos, chamados, OS e atendimentos de demonstração.
 As páginas chamarão os serviços, sem acessar `localStorage` ou `fetch` diretamente.
 

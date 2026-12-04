@@ -1,11 +1,15 @@
+import { demoMode } from "../services/api";
 import React from "react";
+import StatusField from "../components/StatusField";
+import { workOrderService } from "../services/workOrderService";
+import { orderStatus } from "../services/adapters";
 import { useWorkOrders } from "../hooks/useWorkOrders";
 import { formatDateOnly } from "../utils/formatDateOnly";
 import WorkOrderAttendances from "../components/work-orders/WorkOrderAttendances";
 import "../components/work-orders/WorkOrders.css";
 
 export default function WorkOrderPage({ orderId }) {
-  const { status, data: order, retry } = useWorkOrders(orderId);
+  const { status, data: order, error, retry } = useWorkOrders(orderId);
   const equipment = order?.equipment;
 
   return (
@@ -18,7 +22,7 @@ export default function WorkOrderPage({ orderId }) {
       ) : status === "error" ? (
         <div>
           <h1>Consulta da OS</h1>
-          <p role="alert">Não foi possível carregar a ordem de serviço.</p>
+          <p role="alert">{error}</p>
           <button className="work-order-retry" type="button" onClick={retry}>
             Tentar novamente
           </button>
@@ -34,7 +38,7 @@ export default function WorkOrderPage({ orderId }) {
       ) : (
         <>
           <header>
-            <h1>{order.id}</h1>
+            <h1>{order.reference ?? order.id}</h1>
             <p>Consulte a ordem de serviço e registre os atendimentos técnicos.</p>
           </header>
           <section
@@ -45,13 +49,14 @@ export default function WorkOrderPage({ orderId }) {
             <dl className="work-order-details">
               <div>
                 <dt>Situação</dt>
-                <dd>{order.status}</dd>
+                <dd>{demoMode ? order.status : <StatusField initial={order.status} options={orderStatus}
+                  label="Nova situação da OS" onSave={(value) => workOrderService.setStatus(orderId, value)} />}</dd>
               </div>
               <div>
-                <dt>Prioridade</dt>
+                <dt>{demoMode ? "Prioridade" : "Urgência da avaliação"}</dt>
                 <dd>
                   <span
-                    className={`work-order-priority${order.priority === "Alta" ? " is-high" : ""}`}
+                    className={`work-order-priority${["Alta", "Urgente"].includes(order.priority) ? " is-high" : ""}`}
                   >
                     {order.priority}
                   </span>
@@ -75,7 +80,7 @@ export default function WorkOrderPage({ orderId }) {
               </div>
               <div>
                 <dt>Chamado de origem</dt>
-                <dd>Não informado</dd>
+                <dd>{order.requestId ? <a href={`#/chamados/${order.requestId}`}>CH-{order.requestId}</a> : "Não informado"}</dd>
               </div>
             </dl>
           </section>

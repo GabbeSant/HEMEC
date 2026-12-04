@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import "./OperationalLayout.css";
+import { demoMode } from "../../services/api";
 
 export default function OperationalLayout({
   children,
@@ -82,7 +83,7 @@ export default function OperationalLayout({
         </nav>
         <div className="operational-sidebar-footer">
           <a href="#inicio">Página inicial</a>
-          <span>HEMEC</span>
+          <span>{demoMode ? "Demonstração local" : "HEMEC"}</span>
         </div>
       </aside>
       <div className="operational-workspace">

@@ -1,4 +1,6 @@
-﻿import React from "react";
+﻿import { activeOrderStatus, unavailableStatus, urgentPriority } from "../../services/displayOptions";
+import { demoMode } from "../../services/api";
+import React from "react";
 import { filterWorkOrders } from "../../utils/filterWorkOrders";
 
 function Indicator({ label, value, status, href, id }) {
@@ -41,7 +43,7 @@ export default function DashboardIndicators({
   const orders = ordersSource.data ?? [];
   const equipment = equipmentSource.equipment;
   const unavailable = equipment.filter(
-    (item) => item.status === "Indisponível",
+    (item) => item.status === unavailableStatus,
   ).length;
   const sources = [
     ["chamados", requestsSource],
@@ -66,26 +68,26 @@ export default function DashboardIndicators({
           id="dashboard-open-requests-value"
         />
         <Indicator
-          label="OS em atendimento"
-          value={filterWorkOrders(orders, { status: "Em atendimento" }).length}
+          label={demoMode ? "OS em atendimento" : "OS em execução"}
+          value={filterWorkOrders(orders, { status: activeOrderStatus }).length}
           status={ordersSource.status}
-          href={`#/ordens-servico?situacao=${encodeURIComponent("Em atendimento")}`}
+          href={`#/ordens-servico?situacao=${encodeURIComponent(activeOrderStatus)}`}
           id="dashboard-active-orders-value"
         />
         <Indicator
-          label="OS de prioridade alta"
+          label={demoMode ? "OS de prioridade alta" : "OS urgentes pendentes"}
           value={
-            filterWorkOrders(orders, { priority: "Alta", pending: true }).length
+            filterWorkOrders(orders, { priority: urgentPriority, pending: true }).length
           }
           status={ordersSource.status}
-          href="#/ordens-servico?prioridade=Alta&pendentes=1"
+          href={`#/ordens-servico?prioridade=${urgentPriority}&pendentes=1`}
           id="dashboard-priority-orders-value"
         />
         <Indicator
-          label="Equipamentos indisponíveis"
+          label={demoMode ? "Equipamentos indisponíveis" : "Equipamentos inativos"}
           value={unavailable}
           status={equipmentSource.status}
-          href={`#/equipamentos?situacao=${encodeURIComponent("Indisponível")}`}
+          href={`#/equipamentos?situacao=${encodeURIComponent(unavailableStatus)}`}
           id="dashboard-unavailable-equipment-value"
         />
       </dl>
@@ -102,7 +104,7 @@ export default function DashboardIndicators({
           .map(([label, source]) => (
             <div className="dashboard-indicator-error" key={label}>
               <p role="alert">
-                Não foi possível carregar os indicadores de {label}.
+                Indicadores de {label}. {source.error}
               </p>
               <button type="button" onClick={source.retry}>
                 Tentar novamente

@@ -4,6 +4,23 @@
   font-weight: 400;
   font-display: swap;
 }
+.status-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+.status-form :is(select, button) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--blue);
+  font: inherit;
+}
+.status-form button:disabled { color: var(--muted); }
 @font-face {
   font-family: "Montserrat";
   src: url("../assets/fonts/Montserrat-Medium.ttf") format("truetype");

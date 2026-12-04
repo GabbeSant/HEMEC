@@ -1,5 +1,22 @@
 # HEMEC · Frontend
 
+## Entrega final · 04/12/2026
+
+O frontend usa a API por padrão. O roteiro principal inclui cadastro de equipamentos, chamados, avaliações, OS, atualização de situação e atendimentos técnicos persistidos. Use `npm ci`, `npm test` e `npm run build`. A prévia do build usa o mesmo proxy da API que o servidor de desenvolvimento.
+
+Os comandos de inicialização, a conta acadêmica e o ensaio com Chrome estão no [README principal](../README.md). As seções seguintes registram etapas anteriores do projeto.
+
+## Deploy para apresentação
+
+Primeiro deploy realizado pelo usuário no painel da Vercel em 23/10/2026.
+A configuração fica no painel: Root Directory `Frontend`, framework Vite,
+instalação `npm ci`, build `npm run build` e saída `dist`. Não há variáveis
+obrigatórias nesta etapa. Os arquivos auxiliares da preparação foram removidos;
+`.vercel/` permanece no `.gitignore` para eventuais vínculos locais pela CLI.
+
+Login, equipamentos e OS continuam locais. Chamados ficam no localStorage de
+cada navegador e origem; registros do localhost não são transferidos para a nuvem.
+
 ## Continuidade operacional · 05/11/2026
 
 O inventário agora abre a ficha `#/equipamentos/eq-002`, com identificação completa,
@@ -15,7 +32,7 @@ preservados. A OS agora permite registrar vários atendimentos COI/COE, com empr
 obrigatória em COE e soma dos minutos trabalhados. Esses registros ficam separados
 em `hemec-attendances-v1`; não encerram a OS nem alteram o equipamento.
 Diagnóstico, arquivos, validação e próximas prioridades estão em
-[PROGRESSO_CODEX.md](../PROGRESSO_CODEX.md).
+[PROGRESSO.md](../PROGRESSO.md).
 
 As seções datadas abaixo registram entregas anteriores; o código e a seção atual
 prevalecem sobre descrições históricas de funcionalidades ainda ausentes.
@@ -420,8 +437,8 @@ atual não contém serviço de OS, registros de OS nem rota individual. O hash
 
 O protótipo de referência possui duas OS fictícias (`OS-0042` e `OS-0041`), ambas
 com prioridade `Alta`, situações `Aberta` e `Em atendimento`. Os registros estão
-em `../hemec-react-prototipo-2semestre/src/App.jsx`; sua página individual fica em
-`src/OrderPages.jsx` daquela aplicação. Esses dados referenciam `EQ-002` e `EQ-003`,
+no histórico do commit `90cefe3`, em `hemec-react-prototipo-2semestre/src/App.jsx`
+e `src/OrderPages.jsx` daquela aplicação. Esses dados referenciam `EQ-002` e `EQ-003`,
 enquanto o inventário atual usa IDs `eq-001` a `eq-004`. Não são fontes compatíveis
 por simples importação. O fluxo antigo de abertura também cria uma OS diretamente,
 comportamento que não deve ser migrado como regra de chamados da base atual.
@@ -570,8 +587,7 @@ situação, lista vazia e preservação dos dados. Sem revisão visual em navega
   push ou deploy foi realizado nesta sessão. Aguardar a próxima solicitação
   do usuário antes de ampliar o escopo.
 
-Nova base React com Vite, em JavaScript/JSX. O protótipo original permanece em
-`../hemec-react-prototipo-2semestre` como referência.
+O frontend integrado usa React com Vite, em JavaScript/JSX, e fica em `Frontend/`.
 
 ## Executar
 

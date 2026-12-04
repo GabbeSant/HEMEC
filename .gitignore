@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+*.mv.db
+*.trace.db
+*.pem
+*.key

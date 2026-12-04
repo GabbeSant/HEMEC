@@ -1,3 +1,4 @@
+import { demoMode, newId } from "../services/api";
 import React, { useEffect, useRef, useState } from "react";
 import { useEquipment } from "../hooks/useEquipment";
 import { requestService } from "../services/requestService";
@@ -5,13 +6,14 @@ import { filterEquipment } from "../utils/filterEquipment";
 import "./RequestsPage.css";
 
 export default function NewRequestPage({ session, onCreated, initialEquipmentId = "" }) {
-  const { equipment, status, retry } = useEquipment();
+  const { equipment, status, error: loadError, retry } = useEquipment();
   const [query, setQuery] = useState("");
   const [equipmentId, setEquipmentId] = useState(initialEquipmentId);
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [descriptionError, setDescriptionError] = useState("");
+  const submission = useRef(null);
   const saveError = useRef(null);
   const mounted = useRef(true);
 
@@ -38,17 +40,20 @@ export default function NewRequestPage({ session, onCreated, initialEquipmentId 
     }
     setSaving(true);
     try {
+      if (!demoMode && (submission.current?.description !== description || submission.current?.equipmentId !== equipmentId)) {
+        submission.current = { id: newId(), description, equipmentId };
+      }
       const request = await requestService.create({
+        id: submission.current?.id,
         equipmentId,
         description,
         requester: session,
       });
       if (mounted.current) onCreated(request.id);
-    } catch {
-      if (mounted.current)
-        setError(
-          "Não foi possível salvar o chamado. Confira o equipamento e permita o armazenamento neste navegador antes de tentar novamente.",
-        );
+    } catch (failure) {
+      if (mounted.current) setError(demoMode
+        ? "Não foi possível salvar o chamado. Confira o equipamento e o armazenamento deste navegador."
+        : failure.message);
     } finally {
       if (mounted.current) setSaving(false);
     }
@@ -69,10 +74,10 @@ export default function NewRequestPage({ session, onCreated, initialEquipmentId 
         <h1>Novo chamado</h1>
         <p>Identifique o equipamento e descreva o problema observado.</p>
       </header>
-      <p className="request-local-note">
+      {demoMode && <p className="request-local-note">
         Demonstração local: o chamado fica salvo apenas neste navegador, sem envio ao hospital.
         Use dados fictícios. O login e o solicitante são demonstrativos.
-      </p>
+      </p>}
       {!session ? (
         <p>
           Entre no sistema para registrar o chamado.{" "}
@@ -80,12 +85,12 @@ export default function NewRequestPage({ session, onCreated, initialEquipmentId 
         </p>
       ) : (
         <form className="request-form" onSubmit={submit} aria-busy={saving}>
-          <p>Solicitante: {session.email}</p>
+          <p>Solicitante: {session.email ?? session.name}</p>
           {status === "loading" ? (
             <p role="status">Carregando equipamentos…</p>
           ) : status === "error" ? (
             <div>
-              <p role="alert">Não foi possível carregar os equipamentos.</p>
+              <p role="alert">{loadError || "Não foi possível carregar os equipamentos."}</p>
               <button
                 type="button"
                 onClick={retry}
@@ -153,6 +158,7 @@ export default function NewRequestPage({ session, onCreated, initialEquipmentId 
           <textarea
             id="request-description"
             required
+            maxLength={demoMode ? undefined : 500}
             rows={5}
             value={description}
             onChange={(event) => {
@@ -181,7 +187,10 @@ export default function NewRequestPage({ session, onCreated, initialEquipmentId 
               role="alert"
               tabIndex={-1}
             >
-              {error}
+              {error}{" "}
+              {submission.current && (
+                <a href={`#/chamados/${submission.current.id}`}>Conferir se o chamado foi registrado</a>
+              )}
             </p>
           )}
           <p className="request-save-status" role="status">

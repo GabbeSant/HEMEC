@@ -1,4 +1,18 @@
-import { workOrderService } from "./workOrderService";
+import { workOrderService } from "./workOrderService.js";
+import { api, demoMode } from "./api.js";
+import { maintenanceTypes, substitutions, checklistResults, repairResults } from "./maintenanceOptions.js";
+
+function fromMaintenance(row) {
+  const data = row.atendimento;
+  return {
+    id: String(row.id), orderId: String(row.ordemServicoId), performedAt: row.dataExecucao,
+    technician: data?.tecnico ?? `Usuário #${row.usuarioId}`, sector: data?.setor,
+    description: data?.servico ?? row.descricaoReparo, workedMinutes: data?.minutos,
+    classification: data?.classificacao, company: data?.empresa, type: maintenanceTypes[row.tipo],
+    substitution: substitutions[row.statusSubstituicao], checklist: checklistResults[row.checklistStatus],
+    result: repairResults[row.statusCorretiva], tests: row.testesFinais,
+  };
+}
 
 // Mesmo mecanismo local dos chamados, em uma coleção separada por entidade.
 const storageKey = "hemec-attendances-v1";
@@ -29,10 +43,13 @@ function readAttendances() {
 
 export const attendanceService = {
   async list(orderId) {
-    return readAttendances().filter((item) => item.orderId === orderId);
+    if (demoMode) return readAttendances().filter((item) => item.orderId === orderId);
+    const rows = await api(`/manutencoes?ordemServicoId=${encodeURIComponent(orderId)}`);
+    return rows.map(fromMaintenance);
   },
 
-  async create({ orderId, technician, performedAt, sector, description, hours, minutes, classification, company }) {
+  async create({ id, orderId, technician, performedAt, sector, description, hours, minutes, classification, company,
+    tipo, statusSubstituicao, checklistStatus, statusCorretiva, testesFinais }) {
     if ([technician, sector, description].some((value) => typeof value !== "string" || !value.trim())) {
       throw new Error("Informe técnico, setor e serviço executado.");
     }
@@ -52,6 +69,16 @@ export const attendanceService = {
     }
     if (classification === "COE" && (typeof company !== "string" || !company.trim())) {
       throw new Error("Informe a empresa responsável pela manutenção externa.");
+    }
+    if (!demoMode) {
+      const body = {
+        id, ordemServicoId: Number(orderId), dataExecucao: performedAt, tipo,
+        atendimento: { tecnico: technician.trim(), setor: sector.trim(), servico: description.trim(),
+          minutos: workedMinutes, classificacao: classification, empresa: classification === "COE" ? company.trim() : null },
+      };
+      if (tipo === "PREVENTIVA") Object.assign(body, { statusSubstituicao, checklistStatus });
+      if (tipo === "CORRETIVA") Object.assign(body, { descricaoReparo: description.trim(), statusCorretiva, testesFinais });
+      return fromMaintenance(await api("/manutencoes", { body }));
     }
     if (!await workOrderService.getById(orderId)) {
       throw new Error("Ordem de serviço não encontrada.");

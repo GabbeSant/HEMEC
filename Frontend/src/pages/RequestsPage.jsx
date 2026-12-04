@@ -1,3 +1,4 @@
+import { demoMode } from "../services/api";
 import React from "react";
 import { useRequests } from "../hooks/useRequests";
 import RequestList from "../components/requests/RequestList";
@@ -8,7 +9,7 @@ export default function RequestsPage({
   statusFilter = "",
   idFilter = "",
 }) {
-  const { status, requests, retry } = useRequests();
+  const { status, requests, error, retry } = useRequests();
   const filtered = requests.filter(
     (request) =>
       (!statusFilter || request.status === statusFilter) &&
@@ -33,7 +34,7 @@ export default function RequestsPage({
       )}
       {createdId && requests.some((item) => item.id === createdId) && (
         <p className="request-success" role="status">
-          Chamado registrado com sucesso neste navegador.{" "}
+          Chamado registrado com sucesso{demoMode ? " neste navegador" : ""}.{" "}
           <a href={`#/chamados/${encodeURIComponent(createdId)}`}>Consultar chamado registrado</a>
         </p>
       )}
@@ -42,8 +43,7 @@ export default function RequestsPage({
       ) : status === "error" ? (
         <div>
           <p role="alert">
-            Não foi possível ler os chamados salvos neste navegador. Os
-            registros não foram substituídos.
+            {demoMode ? "Não foi possível ler os chamados deste navegador." : error}
           </p>
           <button type="button" onClick={retry}>
             Tentar novamente

@@ -19,8 +19,8 @@ export function useWorkOrders(orderId = null) {
           throw new Error("Lista de OS inválida");
         }
         if (!cancelled) setResult({ status: "success", data });
-      } catch {
-        if (!cancelled) setResult({ status: "error", data: null });
+      } catch (error) {
+        if (!cancelled) setResult({ status: "error", error: error.message, data: null });
       }
     }
     load();

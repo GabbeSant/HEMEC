@@ -1,8 +1,8 @@
 # Serviços
 
-No modo padrão, `api.js` envia o JWT ao backend e propaga os erros HTTP. Os services de equipamentos, chamados, avaliações e OS usam os controllers existentes. `adapters.js` converte datas, estados e identificadores para as páginas React. A lista de chamados fornece os detalhes por ID. As OS usam o chamado e a avaliação vinculados.
+O cliente compartilha o JWT da aba e propaga falhas de rede e HTTP. O inventário usa o cadastro, as referências e a ficha de equipamento da API. O detalhe do chamado usa seu endpoint por ID. As ordens cruzam o chamado, a avaliação e o equipamento vinculados. O histórico técnico da OS consulta `GET /api/manutencoes?ordemServicoId=...`. Cada registro integrado envia os campos da modalidade e o atendimento técnico à API.
 
-No modo `VITE_DATA_MODE=demo`, o frontend recupera os registros locais existentes. O serviço de atendimentos COI/COE pertence a esse modo. Os contratos, variáveis e limites do perfil H2 estão no [guia de integração](../../../INTEGRACAO.md).
+O valor explícito `VITE_DATA_MODE=demo` habilita o provedor local anterior. A configuração da entrega está no [README principal](../../../README.md).
 
 ## Histórico do provedor demonstrativo
 

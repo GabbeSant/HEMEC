@@ -1,4 +1,6 @@
-# HEMEC · Integração do MVP
+# HEMEC · Histórico da integração do MVP
+
+Este documento registra a validação de 02/12/2026. O ambiente persistente, os contratos e a validação final de 04/12/2026 estão no [README atual](README.md) e no [relatório da entrega](RELEASE_REPORT.md).
 
 Entrega acadêmica de **04/12/2026**. Validação local realizada em **02/12/2026**, na branch `feature/integracao-mvp`. O fluxo validado começa no login, passa pelo equipamento e pelo chamado e termina na consulta da OS criada a partir da avaliação.
 

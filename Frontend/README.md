@@ -1,10 +1,10 @@
 # HEMEC · Frontend
 
-## Entrega de 04/12/2026
+## Entrega final · 04/12/2026
 
-O modo padrão usa o backend Spring Boot. Inicie o backend com o perfil `dev` e o frontend com `npm run dev`. O proxy do Vite encaminha `/api` para a porta 8080. Os testes de contrato do cliente rodam com `npm test`.
+O frontend usa a API por padrão. O roteiro principal inclui cadastro de equipamentos, chamados, avaliações, OS, atualização de situação e atendimentos técnicos persistidos. Use `npm ci`, `npm test` e `npm run build`. A prévia do build usa o mesmo proxy da API que o servidor de desenvolvimento.
 
-O guia de integração contém os comandos para Windows, a conta fictícia do H2, as variáveis de configuração e o roteiro de apresentação. Para reproduzir o protótipo com os chamados e atendimentos COI/COE já salvos no navegador, selecione `VITE_DATA_MODE=demo` antes de iniciar o Vite. As seções abaixo descrevem entregas históricas. [Guia de integração](../INTEGRACAO.md)
+Os comandos de inicialização, a conta acadêmica e o ensaio com Chrome estão no [README principal](../README.md). As seções seguintes registram etapas anteriores do projeto.
 
 ## Deploy para apresentação
 

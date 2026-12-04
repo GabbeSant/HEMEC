@@ -42,6 +42,9 @@ public class Chamado extends RegistroComIdAtribuido {
     @JoinColumn(name = "id_equipamento", nullable = false)
     private Equipamento equipamento;
 
+    @Column(name = "setor_abertura", length = 100)
+    private String setorAbertura;
+
     public Chamado() {
     }
 }

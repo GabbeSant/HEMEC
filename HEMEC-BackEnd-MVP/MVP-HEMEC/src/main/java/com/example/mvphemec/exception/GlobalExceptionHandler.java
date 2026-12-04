@@ -1,6 +1,7 @@
 
 package com.example.mvphemec.exception;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,12 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Map<String, Object>> tratarParametroInvalido() {
+        return ResponseEntity.badRequest().body(Map.of("status", 400,
+                "mensagens", List.of("Verifique os parâmetros da consulta")));
+    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> tratarConflito(DataIntegrityViolationException exception) {

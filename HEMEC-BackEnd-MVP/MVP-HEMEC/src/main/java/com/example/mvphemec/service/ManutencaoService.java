@@ -1,8 +1,7 @@
 package com.example.mvphemec.service;
 
 import com.example.mvphemec.model.Manutencao;
-import com.example.mvphemec.model.OrdemServico;
-import com.example.mvphemec.model.Usuario;
+
 import com.example.mvphemec.repository.ChecklistItemRepository;
 import com.example.mvphemec.repository.ManutencaoRepository;
 import com.example.mvphemec.repository.OrdemServicoRepository;
@@ -38,21 +37,40 @@ public class ManutencaoService {
         return manutencoes.save(m);
     }
 
-    @Transactional(readOnly = true) public List<Manutencao> listar() { return manutencoes.findAll(); }
+    @Transactional(readOnly = true)
+    public List<Manutencao> listar(Integer osId) {
+        return osId == null ? manutencoes.findAll() : manutencoes.findByOrdemServicoId(osId);
+    }
     @Transactional(readOnly = true) public Manutencao buscar(Integer id) { return manutencoes.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manutenção não encontrada")); }
 
     public Manutencao atualizar(Integer id, Manutencao dados, Integer osId, Integer usuarioId) {
-        Manutencao existente = buscar(id);
-        dados.setId(id);
+        Manutencao existente = buscarParaAlteracao(id);
+        if (dados.getTipo() != existente.getTipo() && checklists.existsByManutencaoId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A manutenção possui itens de checklist");
+        }
         dados.setOrdemServico(ordens.findById(osId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "OS não encontrada")));
         dados.setUsuario(usuarios.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")));
         if (!dados.isCamposCompativeisComTipo()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Campos incompatíveis com o tipo de manutenção");
-        return manutencoes.save(dados);
+        existente.setOrdemServico(dados.getOrdemServico());
+        existente.setUsuario(dados.getUsuario());
+        existente.setTipo(dados.getTipo());
+        existente.setDataExecucao(dados.getDataExecucao());
+        existente.setStatusSubstituicao(dados.getStatusSubstituicao());
+        existente.setChecklistStatus(dados.getChecklistStatus());
+        existente.setDescricaoReparo(dados.getDescricaoReparo());
+        existente.setStatusCorretiva(dados.getStatusCorretiva());
+        existente.setTestesFinais(dados.getTestesFinais());
+        if (dados.getAtendimento() != null) existente.setAtendimento(dados.getAtendimento());
+        return existente;
     }
 
     public void excluir(Integer id) {
-        Manutencao m = buscar(id);
+        Manutencao m = buscarParaAlteracao(id);
         if (checklists.existsByManutencaoId(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Remova os itens de checklist antes da manutenção");
         manutencoes.delete(m);
+    }
+    private Manutencao buscarParaAlteracao(Integer id) {
+        return manutencoes.buscarParaAlteracao(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Manutenção não encontrada"));
     }
 }

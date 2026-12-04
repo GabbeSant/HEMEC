@@ -30,7 +30,7 @@ public class ChecklistItemService {
         if (checklistRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ID de item de checklist já cadastrado");
         }
-        Manutencao manutencao = buscarManutencaoPreventiva(manutencaoId);
+        Manutencao manutencao = buscarManutencaoPreventiva(manutencaoId, true);
         ChecklistItem item = new ChecklistItem();
         item.setId(id);
         item.setManutencao(manutencao);
@@ -41,7 +41,7 @@ public class ChecklistItemService {
 
     @Transactional(readOnly = true)
     public List<ChecklistItem> listarPorManutencao(Integer manutencaoId) {
-        buscarManutencaoPreventiva(manutencaoId);
+        buscarManutencaoPreventiva(manutencaoId, false);
         return checklistRepository.findByManutencaoId(manutencaoId);
     }
 
@@ -54,7 +54,7 @@ public class ChecklistItemService {
     public ChecklistItem atualizar(Integer id, Integer manutencaoId,
                                    TipoTeste tipo, String descricao) {
         ChecklistItem item = buscar(id);
-        item.setManutencao(buscarManutencaoPreventiva(manutencaoId));
+        item.setManutencao(buscarManutencaoPreventiva(manutencaoId, true));
         item.setTipoTeste(tipo);
         item.setDescricaoTeste(descricao);
         return checklistRepository.save(item);
@@ -64,8 +64,9 @@ public class ChecklistItemService {
         checklistRepository.delete(buscar(id));
     }
 
-    private Manutencao buscarManutencaoPreventiva(Integer id) {
-        Manutencao manutencao = manutencaoRepository.findById(id).orElseThrow(() ->
+    private Manutencao buscarManutencaoPreventiva(Integer id, boolean paraAlteracao) {
+        var registro = paraAlteracao ? manutencaoRepository.buscarParaAlteracao(id) : manutencaoRepository.findById(id);
+        Manutencao manutencao = registro.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Manutenção não encontrada"));
         if (manutencao.getTipo() != TipoManutencao.PREVENTIVA) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

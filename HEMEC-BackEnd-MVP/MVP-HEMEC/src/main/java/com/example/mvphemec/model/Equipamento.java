@@ -1,7 +1,6 @@
 package com.example.mvphemec.model;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Enumerated;
@@ -19,7 +18,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "EQUIPAMENTO")
-public class Equipamento {
+public class Equipamento extends RegistroComIdAtribuido {
 
     @Id
     @Column(name = "id_equipamento")
@@ -32,6 +31,12 @@ public class Equipamento {
     @NotBlank(message = "Informe o modelo")
     @Column(name = "modelo", nullable = false, length = 100)
     private String modelo;
+
+    @Column(length = 100)
+    private String nome;
+
+    @Column(name = "numero_serie", length = 100)
+    private String numeroSerie;
 
     @NotNull(message = "Informe o status atual")
     @Enumerated(EnumType.STRING)
@@ -52,6 +57,6 @@ public class Equipamento {
 
     @NotNull(message = "Informe a criticidade")
     @Enumerated(EnumType.STRING)
-    @Column(name = "criticidade", nullable = false, length = 1)
+    @Column(name = "criticidade", nullable = false, length = 20)
     private Criticidade criticidade;
 }

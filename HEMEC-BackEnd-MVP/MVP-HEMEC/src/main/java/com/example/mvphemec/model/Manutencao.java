@@ -1,6 +1,7 @@
 package com.example.mvphemec.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "MANUTENCAO")
-public class Manutencao {
+public class Manutencao extends RegistroComIdAtribuido {
     @Id
     @Column(name = "id_manutencao")
     private Integer id;
@@ -57,11 +58,13 @@ public class Manutencao {
     @Column(name = "testes_finais", length = 500)
     private String testesFinais;
 
+    @Embedded
+    @Valid
+    private AtendimentoTecnico atendimento;
+
     @AssertTrue(message = "Os campos informados não correspondem ao tipo de manutenção")
     public boolean isCamposCompativeisComTipo() {
         if (tipo == null) return true;
-        boolean preventiva = tipo == TipoManutencao.PREVENTIVA;
-        boolean corretiva = tipo == TipoManutencao.CORRETIVA;
         boolean camposPreventiva = statusSubstituicao != null && checklistStatus != null;
         boolean dadosCorretiva = descricaoReparo != null || statusCorretiva != null || testesFinais != null;
         boolean camposCorretivaCompletos = descricaoReparo != null && !descricaoReparo.isBlank()

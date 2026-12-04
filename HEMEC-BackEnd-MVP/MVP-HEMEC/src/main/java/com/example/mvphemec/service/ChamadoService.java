@@ -45,9 +45,22 @@ public class ChamadoService {
         chamado.setStatus(StatusChamado.ABERTO);
         chamado.setUsuario(usuario);
         chamado.setEquipamento(equipamento);
+        if (equipamento.getSetor() != null) chamado.setSetorAbertura(equipamento.getSetor().getNome());
         return chamadoRepository.save(chamado);
     }
 
     @Transactional(readOnly = true)
     public List<Chamado> listarChamados() { return chamadoRepository.findAll(); }
+
+    @Transactional(readOnly = true)
+    public Chamado buscar(Integer id) {
+        return chamadoRepository.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Chamado não encontrado"));
+    }
+
+    public Chamado alterarStatus(Integer id, StatusChamado status) {
+        Chamado chamado = buscar(id);
+        chamado.setStatus(status);
+        return chamado;
+    }
 }

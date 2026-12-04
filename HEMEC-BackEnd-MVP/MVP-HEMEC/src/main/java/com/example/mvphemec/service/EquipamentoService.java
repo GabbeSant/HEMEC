@@ -19,6 +19,15 @@ public class EquipamentoService {
         this.repository = repository;
     }
 
+    @Transactional(readOnly = true)
+    public Referencias referencias() {
+        return new Referencias(repository.setores(), repository.fabricantes(), repository.tipos());
+    }
+
+    public record Referencias(List<EquipamentoRepository.Referencia> setores,
+                              List<EquipamentoRepository.Referencia> fabricantes,
+                              List<EquipamentoRepository.Referencia> tipos) {}
+
     public Equipamento cadastrarEquipamento(Equipamento equipamento) {
         if (repository.existsById(equipamento.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ID de equipamento já cadastrado");

@@ -1,11 +1,11 @@
 package com.example.mvphemec.controller;
 
 import com.example.mvphemec.model.Chamado;
+import com.example.mvphemec.model.StatusChamado;
 import com.example.mvphemec.service.ChamadoService;
 
 import java.security.Principal;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.server.ResponseStatusException;
+import com.example.mvphemec.config.UsuarioAutenticado;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -23,26 +23,17 @@ public class ChamadoController {
 
     private final ChamadoService chamadoService;
 
-    private final String login;
-    private final Integer usuarioId;
+    private final UsuarioAutenticado usuario;
 
-    public ChamadoController(ChamadoService chamadoService,
-            @Value("${hemec.security.user.username}") String login,
-            @Value("${hemec.security.user.id}") Integer usuarioId) {
-        this.login = login;
-        this.usuarioId = usuarioId;
+    public ChamadoController(ChamadoService chamadoService, UsuarioAutenticado usuario) {
+        this.usuario = usuario;
         this.chamadoService = chamadoService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ChamadoResponse abrirChamado(@Valid @RequestBody NovoChamadoRequest request, Principal principal) {
-        if (usuarioId == null || !login.equals(principal.getName())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta sem vínculo com um solicitante");
-        }
-        if (request.abertoPor() != null && !usuarioId.equals(request.abertoPor())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solicitante diferente da conta autenticada");
-        }
+        Integer usuarioId = usuario.verificar(principal, request.abertoPor());
         return response(chamadoService.abrirChamado(
                 request.id(),
                 request.descricao(),
@@ -74,12 +65,23 @@ public class ChamadoController {
         return chamadoService.listarChamados().stream().map(this::response).toList();
     }
 
+    @GetMapping("/{id}")
+    public ChamadoResponse buscar(@PathVariable @Positive Integer id) {
+        return response(chamadoService.buscar(id));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ChamadoResponse alterarStatus(@PathVariable @Positive Integer id, @Valid @RequestBody AlteracaoStatus dados) {
+        return response(chamadoService.alterarStatus(id, dados.status()));
+    }
+
+    public record AlteracaoStatus(@NotNull StatusChamado status) {}
+
     private ChamadoResponse response(Chamado chamado) {
         return new ChamadoResponse(chamado.getId(), chamado.getDescricaoProblema(), chamado.getDataAbertura(),
-                chamado.getStatus(), chamado.getEquipamento().getId(), chamado.getUsuario().getId());
+                chamado.getStatus(), chamado.getEquipamento().getId(), chamado.getUsuario().getId(), chamado.getSetorAbertura());
     }
 
     public record ChamadoResponse(Integer id, String descricao, LocalDateTime dataAbertura,
-                                  com.example.mvphemec.model.StatusChamado status,
-                                  Integer equipamentoId, Integer usuarioId) {}
+                                  StatusChamado status, Integer equipamentoId, Integer usuarioId, String setorAbertura) {}
 }

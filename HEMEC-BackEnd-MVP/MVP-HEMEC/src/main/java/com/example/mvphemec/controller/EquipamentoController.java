@@ -36,8 +36,10 @@ public class EquipamentoController {
     public EquipamentoResponse cadastrarEquipamento(@Valid @RequestBody NovoEquipamentoRequest request) {
         Equipamento equipamento = new Equipamento();
         equipamento.setId(request.id());
-        equipamento.setNumeroPatrimonial(request.numeroPatrimonial());
-        equipamento.setModelo(request.modelo());
+        equipamento.setNome(request.nome() == null ? null : request.nome().strip());
+        equipamento.setNumeroSerie(request.numeroSerie() == null ? null : request.numeroSerie().strip());
+        equipamento.setNumeroPatrimonial(request.numeroPatrimonial().strip());
+        equipamento.setModelo(request.modelo().strip());
         equipamento.setStatusAtual(request.statusAtual());
         equipamento.setCriticidade(request.criticidade());
 
@@ -56,12 +58,18 @@ public class EquipamentoController {
             fabricante.setId(request.fabricanteId());
             equipamento.setFabricante(fabricante);
         }
-        return response(equipamentoService.cadastrarEquipamento(equipamento));
+        equipamentoService.cadastrarEquipamento(equipamento);
+        return buscarPorId(request.id());
     }
 
     @GetMapping
     public List<EquipamentoResponse> listarEquipamentos() {
         return equipamentoService.listarEquipamentos().stream().map(this::response).toList();
+    }
+
+    @GetMapping("/referencias")
+    public EquipamentoService.Referencias referencias() {
+        return equipamentoService.referencias();
     }
 
     @GetMapping("/{id}")
@@ -75,7 +83,9 @@ public class EquipamentoController {
         return new EquipamentoResponse(
                 equipamento.getId(), equipamento.getNumeroPatrimonial(), equipamento.getModelo(),
                 equipamento.getStatusAtual(), idDo(equipamento.getSetor()), idDo(equipamento.getTipoEquipamento()),
-                idDo(equipamento.getFabricante()), equipamento.getCriticidade());
+                idDo(equipamento.getFabricante()), equipamento.getCriticidade(), equipamento.getNome(), equipamento.getNumeroSerie(),
+                equipamento.getSetor() == null ? null : equipamento.getSetor().getNome(),
+                equipamento.getFabricante() == null ? null : equipamento.getFabricante().getNome());
     }
 
     private Integer idDo(Setor setor) { return setor == null ? null : setor.getId(); }
@@ -87,10 +97,12 @@ public class EquipamentoController {
             @NotBlank @Size(max = 50) String numeroPatrimonial,
             @NotBlank @Size(max = 100) String modelo,
             @NotNull StatusEquipamento statusAtual,
-            Integer setorId,
-            Integer tipoId,
-            Integer fabricanteId,
-            @NotNull Criticidade criticidade) {}
+            @Positive Integer setorId,
+            @Positive Integer tipoId,
+            @Positive Integer fabricanteId,
+            @NotNull Criticidade criticidade,
+            @Size(max = 100) String nome,
+            @Size(max = 100) String numeroSerie) {}
 
     public record EquipamentoResponse(
             Integer id,
@@ -100,5 +112,5 @@ public class EquipamentoController {
             Integer setorId,
             Integer tipoId,
             Integer fabricanteId,
-            Criticidade criticidade) {}
+            Criticidade criticidade, String nome, String numeroSerie, String setorNome, String fabricanteNome) {}
 }

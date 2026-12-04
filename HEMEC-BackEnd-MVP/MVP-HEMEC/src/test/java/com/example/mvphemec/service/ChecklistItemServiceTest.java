@@ -25,7 +25,7 @@ class ChecklistItemServiceTest {
     }
 
     @Test void criaItemParaManutencaoPreventiva() {
-        when(manutencoes.findById(5)).thenReturn(Optional.of(manutencao(5, TipoManutencao.PREVENTIVA)));
+        when(manutencoes.buscarParaAlteracao(5)).thenReturn(Optional.of(manutencao(5, TipoManutencao.PREVENTIVA)));
         ChecklistItem item = service.criar(1, 5, TipoTeste.VISUAL, "Inspecionar cabo");
         assertEquals(1, item.getId());
         assertEquals(TipoTeste.VISUAL, item.getTipoTeste());
@@ -33,14 +33,14 @@ class ChecklistItemServiceTest {
     }
 
     @Test void rejeitaChecklistEmManutencaoNaoPreventiva() {
-        when(manutencoes.findById(6)).thenReturn(Optional.of(manutencao(6, TipoManutencao.CORRETIVA)));
+        when(manutencoes.buscarParaAlteracao(6)).thenReturn(Optional.of(manutencao(6, TipoManutencao.CORRETIVA)));
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
                 () -> service.criar(1, 6, TipoTeste.FUNCIONAL, "Testar alarmes")).getStatusCode());
         verify(itens, never()).save(any());
     }
 
     @Test void retorna404SeManutencaoNaoExiste() {
-        when(manutencoes.findById(99)).thenReturn(Optional.empty());
+        when(manutencoes.buscarParaAlteracao(99)).thenReturn(Optional.empty());
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
                 () -> service.criar(1, 99, TipoTeste.VISUAL, "Inspeção")).getStatusCode());
     }

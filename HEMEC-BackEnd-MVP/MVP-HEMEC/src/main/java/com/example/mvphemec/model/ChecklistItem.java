@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "CHECKLIST_ITEM")
-public class ChecklistItem {
+public class ChecklistItem extends RegistroComIdAtribuido {
     @Id
     @Column(name = "id_item")
     private Integer id;
